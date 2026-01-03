@@ -9,14 +9,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/lib/supabase/client";
+import { getSupabaseClient } from "@/lib/supabase/client";
 
 export default function AiPage() {
   const router = useRouter();
   const [topic, setTopic] = React.useState("最近の仕事");
   const [generated, setGenerated] = React.useState<string>("");
+  const [envMissing, setEnvMissing] = React.useState(false);
 
   React.useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setEnvMissing(true);
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (!data.session) router.replace("/login");
     });
@@ -44,6 +50,14 @@ export default function AiPage() {
           後ほどAPIを接続できるよう、入力と出力の枠組みだけ用意しています。
         </p>
       </div>
+
+      {envMissing ? (
+        <div className="rounded-xl border bg-muted/30 p-4 text-sm">
+          Supabaseの環境変数が未設定です。.env.local に{" "}
+          <code>NEXT_PUBLIC_SUPABASE_URL</code> /{" "}
+          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> を設定してください。
+        </div>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

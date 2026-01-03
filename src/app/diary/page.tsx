@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/lib/supabase/client";
+import { getSupabaseClient } from "@/lib/supabase/client";
 
 type DiaryRow = {
   id: string;
@@ -43,6 +43,16 @@ export default function DiaryListPage() {
   const load = React.useCallback(async () => {
     setLoading(true);
     setError(null);
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setError(
+        "Supabaseの環境変数が未設定です。.env.local に NEXT_PUBLIC_SUPABASE_URL / ANON_KEY を設定してください。"
+      );
+      setItems([]);
+      setLoading(false);
+      return;
+    }
 
     const { data: sessionData } = await supabase.auth.getSession();
     if (!sessionData.session) {

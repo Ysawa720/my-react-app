@@ -6,7 +6,7 @@ import * as React from "react";
 import { Brain, LogIn, LogOut, NotebookPen, Plus, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/supabase/client";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 function NavLink({
@@ -36,6 +36,11 @@ export function SiteHeader() {
   const [isAuthed, setIsAuthed] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setIsAuthed(false);
+      return;
+    }
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
@@ -51,6 +56,8 @@ export function SiteHeader() {
   }, []);
 
   async function onSignOut() {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();

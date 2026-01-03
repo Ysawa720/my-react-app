@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/lib/supabase/client";
+import { getSupabaseClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -20,6 +20,8 @@ export default function SignupPage() {
   const [notice, setNotice] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) router.replace("/diary");
     });
@@ -30,6 +32,15 @@ export default function SignupPage() {
     setLoading(true);
     setError(null);
     setNotice(null);
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setLoading(false);
+      setError(
+        "Supabaseの環境変数が未設定です。.env.local に NEXT_PUBLIC_SUPABASE_URL / ANON_KEY を設定してください。"
+      );
+      return;
+    }
 
     const { data, error } = await supabase.auth.signUp({
       email,

@@ -1,14 +1,21 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+let _client: SupabaseClient | null = null;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  // eslint-disable-next-line no-console
-  console.warn(
-    "[LogScript] Supabase env is missing. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
-  );
+/**
+ * Supabaseクライアントを遅延初期化します。
+ * - ビルド/プリレンダー時に環境変数が無いケースでも例外にしない
+ * - 実行環境でenvが揃っていれば、初回呼び出し時に生成
+ */
+export function getSupabaseClient(): SupabaseClient | null {
+  if (_client) return _client;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) return null;
+
+  _client = createClient(supabaseUrl, supabaseAnonKey);
+  return _client;
 }
-
-export const supabase = createClient(supabaseUrl ?? "", supabaseAnonKey ?? "");
 
